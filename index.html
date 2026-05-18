@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Poxit Mix</title>
+
+<!-- iOS Home Screen App -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poxit Mix">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- App Icon — generated inline as SVG→PNG via canvas -->
+<link rel="apple-touch-icon" id="apple-touch-icon">
+<link rel="icon" id="favicon" type="image/png">
+
+<script>
+// Generate icon on load — black bg, tiffany vertical bar, POXIT stacked white text
+(function(){
+  const s = 512;
+  const c = document.createElement('canvas');
+  c.width = s; c.height = s;
+  const ctx = c.getContext('2d');
+
+  // Background — black with rounded feel (iOS clips anyway)
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(0, 0, s, s);
+
+  // Tiffany bottom border strip
+  ctx.fillStyle = '#0ABAB5';
+  ctx.fillRect(0, s - 28, s, 28);
+
+  // Tiffany vertical left bar
+  ctx.fillStyle = '#0ABAB5';
+  ctx.fillRect(68, 120, 14, 272);
+
+  // POXIT — big white bold
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 148px Arial Black, Arial, sans-serif';
+  ctx.letterSpacing = '8px';
+  ctx.textAlign = 'left';
+  ctx.fillText('POXIT', 98, 290);
+
+  // FLOORING — smaller white
+  ctx.font = '700 46px Arial, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('FLOORING', 98, 348);
+
+  // MIX CALC tag — tiffany
+  ctx.font = '600 30px Arial, sans-serif';
+  ctx.fillStyle = '#0ABAB5';
+  ctx.fillText('MIX CALCULATOR', 68, 430);
+
+  const url = c.toDataURL('image/png');
+  document.getElementById('apple-touch-icon').href = url;
+  document.getElementById('favicon').href = url;
+})();
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --tiffany:    #0ABAB5;
+  --tiffany-dk: #089994;
+  --tiffany-lt: #e6f9f8;
+  --tiffany-xl: #f0fafa;
+  --black:      #111111;
+  --charcoal:   #222222;
+  --dark:       #1a1a1a;
+  --mid:        #555555;
+  --grey:       #888888;
+  --light:      #d0d0d0;
+  --offwhite:   #f5f5f5;
+  --white:      #ffffff;
+  --gold:       #C9A84C;
+  --gold-lt:    #f5e9c8;
+}
+
+body {
+  background: var(--offwhite);
+  color: var(--black);
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+}
+
+/* ══════════════════════════════════
+   HEADER — matches work contract
+══════════════════════════════════ */
+.header {
+  background: var(--black);
+  padding: 28px 24px 22px;
+  text-align: center;
+  border-bottom: 4px solid var(--tiffany);
+  position: relative;
+}
+
+.logo-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.logo-divider {
+  width: 3px;
+  height: 52px;
+  background: var(--tiffany);
+}
+
+.logo-text {
+  text-align: left;
+}
+
+.logo-poxit {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: var(--white);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.logo-flooring {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 6px;
+  color: var(--white);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.logo-tagline {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--tiffany);
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+
+.header-doc-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--white);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+/* ══════════════════════════════════
+   TIFFANY ACCENT STRIP
+══════════════════════════════════ */
+.accent-strip {
+  background: var(--tiffany);
+  height: 4px;
+}
+
+/* ══════════════════════════════════
+   TABS
+══════════════════════════════════ */
+.tabs-wrapper {
+  background: var(--black);
+  padding: 0 20px;
+  display: flex;
+  gap: 2px;
+}
+
+.tab {
+  padding: 12px 22px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--grey);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab.active {
+  color: var(--tiffany);
+  border-bottom-color: var(--tiffany);
+}
+
+.tab:hover:not(.active) { color: var(--light); }
+
+/* ══════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════ */
+.main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ══════════════════════════════════
+   SECTION HEADERS (like contract)
+══════════════════════════════════ */
+.section-heading {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--black);
+  border-bottom: 2px solid var(--tiffany);
+  padding-bottom: 8px;
+  margin: 22px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-num {
+  color: var(--tiffany);
+  font-size: 14px;
+}
+
+/* ══════════════════════════════════
+   CARDS
+══════════════════════════════════ */
+.card {
+  background: var(--white);
+  border: 1px solid #e0e0e0;
+  border-top: 3px solid var(--tiffany);
+  border-radius: 0 0 4px 4px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* ══════════════════════════════════
+   PRESETS
+══════════════════════════════════ */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.preset-chip {
+  padding: 7px 16px;
+  background: var(--offwhite);
+  border: 1px solid var(--light);
+  border-radius: 2px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mid);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.preset-chip:hover { border-color: var(--tiffany); color: var(--tiffany); }
+.preset-chip.active {
+  background: var(--tiffany);
+  border-color: var(--tiffany);
+  color: var(--white);
+}
+
+/* ══════════════════════════════════
+   FORM ELEMENTS
+══════════════════════════════════ */
+.row { display: grid; gap: 12px; margin-bottom: 12px; }
+.row.c2 { grid-template-columns: 1fr 1fr; }
+.row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.row.c4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+label {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 6px;
+}
+
+input[type=number], select, input[type=text] {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid #cccccc;
+  border-bottom: 2px solid var(--light);
+  color: var(--black);
+  padding: 9px 11px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.15s;
+  appearance: none;
+}
+
+input:focus, select:focus {
+  border-bottom-color: var(--tiffany);
+  border-color: var(--tiffany);
+}
+
+select option { background: white; }
+
+/* ══════════════════════════════════
+   RATIO BAR
+══════════════════════════════════ */
+.ratio-visual { margin: 18px 0 10px; }
+
+.ratio-label-row {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 8px;
+}
+
+.ratio-track {
+  height: 36px;
+  display: flex;
+  border-radius: 2px;
+  overflow: hidden;
+  gap: 2px;
+  border: 1px solid #e0e0e0;
+}
+
+.seg-a {
+  background: var(--tiffany);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: white;
+  transition: flex 0.5s cubic-bezier(0.34,1.4,0.64,1);
+  overflow: hidden; white-space: nowrap; padding: 0 10px; min-width:0;
+}
+
+.seg-b {
+  background: var(--black);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: white;
+  transition: flex 0.5s cubic-bezier(0.34,1.4,0.64,1);
+  overflow: hidden; white-space: nowrap; padding: 0 10px; min-width:0;
+}
+
+.ratio-pct-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  color: var(--grey);
+}
+
+/* ══════════════════════════════════
+   RESULTS TABLE (like contract rows)
+══════════════════════════════════ */
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13px;
+}
+
+.results-table th {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.results-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #eeeeee;
+  color: var(--charcoal);
+}
+
+.results-table tr:last-child td { border-bottom: none; }
+.results-table tr:nth-child(even) td { background: var(--offwhite); }
+
+.results-table .highlight td {
+  background: var(--tiffany-lt);
+  font-weight: 600;
+  color: var(--black);
+}
+
+.results-table .val {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--tiffany-dk);
+}
+
+.results-table .val-a { color: var(--tiffany-dk); }
+.results-table .val-b { color: var(--charcoal); }
+.results-table .val-total { color: var(--black); }
+
+/* ══════════════════════════════════
+   STATUS / BADGE ROW
+══════════════════════════════════ */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.badge {
+  padding: 5px 12px;
+  border-radius: 2px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.badge-tiffany { background: var(--tiffany-lt); color: var(--tiffany-dk); border: 1px solid var(--tiffany); }
+.badge-black   { background: var(--black); color: var(--white); }
+.badge-gold    { background: var(--gold-lt); color: #7a5e1a; border: 1px solid var(--gold); }
+.badge-grey    { background: var(--offwhite); color: var(--mid); border: 1px solid var(--light); }
+
+/* ══════════════════════════════════
+   TIN BOXES
+══════════════════════════════════ */
+.tin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.tin-box {
+  border: 1px solid #e0e0e0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.tin-box-header {
+  padding: 10px 14px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.tin-box-header.a { background: var(--tiffany); color: white; }
+.tin-box-header.b { background: var(--black); color: white; }
+
+.tin-box-body { padding: 14px; background: white; }
+.tin-box-body label { color: var(--mid); }
+
+.tin-result {
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--offwhite);
+  border-left: 3px solid var(--tiffany);
+  font-size: 12px;
+  color: var(--mid);
+  line-height: 1.7;
+}
+
+.tin-result.b-side { border-left-color: var(--black); }
+
+.tin-result strong {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--tiffany-dk);
+  margin-bottom: 2px;
+}
+
+.tin-result.b-side strong { color: var(--charcoal); }
+
+/* ══════════════════════════════════
+   VERDICT BOX
+══════════════════════════════════ */
+.verdict {
+  padding: 14px 16px;
+  border-radius: 2px;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 12px 0;
+  border-left: 4px solid;
+}
+
+.verdict.ok    { background: var(--tiffany-xl); border-color: var(--tiffany); color: var(--charcoal); }
+.verdict.warn  { background: #fff8ee; border-color: var(--gold); color: var(--charcoal); }
+.verdict.bad   { background: #fff0f0; border-color: #cc3333; color: var(--charcoal); }
+
+.verdict strong { font-weight: 700; color: var(--black); }
+
+/* ══════════════════════════════════
+   NOTE BOX (like contract italic notes)
+══════════════════════════════════ */
+.note-box {
+  background: var(--tiffany-xl);
+  border: 1px solid rgba(10,186,181,0.25);
+  border-left: 4px solid var(--tiffany);
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--mid);
+  line-height: 1.7;
+  margin-top: 12px;
+  border-radius: 0 2px 2px 0;
+}
+
+.note-box strong { color: var(--black); font-weight: 700; }
+
+/* ══════════════════════════════════
+   CALC BUTTON
+══════════════════════════════════ */
+.btn-calc {
+  width: 100%;
+  padding: 14px;
+  background: var(--tiffany);
+  border: none;
+  border-radius: 2px;
+  color: white;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 6px;
+}
+
+.btn-calc:hover {
+  background: var(--tiffany-dk);
+  box-shadow: 0 4px 16px rgba(10,186,181,0.3);
+  transform: translateY(-1px);
+}
+
+.btn-calc:active { transform: translateY(0); }
+
+/* ══════════════════════════════════
+   JOB PLANNER COAT ROW
+══════════════════════════════════ */
+.coat-row {
+  background: var(--offwhite);
+  border: 1px solid #e0e0e0;
+  border-left: 3px solid var(--tiffany);
+  padding: 14px;
+  margin-bottom: 10px;
+  border-radius: 0 2px 2px 0;
+}
+
+.coat-row-header {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tiffany-dk);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.btn-remove {
+  background: transparent;
+  border: 1px solid #cccccc;
+  color: var(--grey);
+  font-size: 10px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+
+.btn-remove:hover { border-color: #cc3333; color: #cc3333; }
+
+.btn-add-coat {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: 1px dashed var(--light);
+  color: var(--grey);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s;
+  margin-bottom: 14px;
+}
+
+.btn-add-coat:hover { border-color: var(--tiffany); color: var(--tiffany); }
+
+/* ══════════════════════════════════
+   JOB TOTAL TABLE
+══════════════════════════════════ */
+.total-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+}
+
+.total-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 13px;
+  color: var(--charcoal);
+}
+
+.total-table tr:last-child td {
+  border-bottom: none;
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.total-table .right { text-align: right; font-weight: 700; color: var(--tiffany-dk); }
+.total-table tr:last-child .right { color: var(--tiffany); }
+
+/* ══════════════════════════════════
+   FOOTER
+══════════════════════════════════ */
+.footer {
+  background: var(--black);
+  border-top: 4px solid var(--tiffany);
+  padding: 14px 20px;
+  text-align: center;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--grey);
+  text-transform: uppercase;
+}
+
+.footer span { color: var(--tiffany); }
+
+/* ══════════════════════════════════
+   DIVIDER
+══════════════════════════════════ */
+.div { height: 1px; background: #eeeeee; margin: 16px 0; }
+
+@media (max-width: 520px) {
+  .row.c3 { grid-template-columns: 1fr 1fr; }
+  .row.c4 { grid-template-columns: 1fr 1fr; }
+  .tin-grid { grid-template-columns: 1fr; }
+  .tab { padding: 10px 12px; font-size: 9px; letter-spacing: 1px; }
+  .logo-poxit { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     HEADER
+══════════════════════════════════ -->
+<header class="header">
+  <div class="logo-lockup">
+    <div class="logo-divider"></div>
+    <div class="logo-text">
+      <div class="logo-poxit">POXIT</div>
+      <div class="logo-flooring">FLOORING</div>
+    </div>
+  </div>
+  <div class="logo-tagline">CONCRETE REPAIR &amp; COATING SPECIALISTS</div>
+  <div class="header-doc-title">EPOXY MIX CALCULATOR</div>
+</header>
+
+<div class="tabs-wrapper">
+  <button class="tab active" onclick="switchTab('mix',this)">Mix Calculator</button>
+  <button class="tab" onclick="switchTab('tin',this)">Tin Converter</button>
+  <button class="tab" onclick="switchTab('ratio',this)">Ratio Finder</button>
+  <button class="tab" onclick="switchTab('job',this)">Job Planner</button>
+</div>
+
+<div class="accent-strip"></div>
+
+<div class="main">
+
+  <!-- ══════════════════════════════════
+       TAB 1 — MIX CALCULATOR
+  ══════════════════════════════════ -->
+  <div class="panel active" id="panel-mix">
+
+    <div class="section-heading"><span class="section-num">1.</span> Epoxy System</div>
+
+    <div class="card">
+      <label style="margin-bottom:10px;">Quick Select — Common Systems</label>
+      <div class="presets" id="preset-chips"></div>
+
+      <div class="div"></div>
+
+      <div class="row c4">
+        <div>
+          <label>Part A Ratio</label>
+          <input type="number" id="m-ratioA" value="2" min="0.1" step="0.1" oninput="onRatioChange()">
+        </div>
+        <div>
+          <label>Part B Ratio</label>
+          <input type="number" id="m-ratioB" value="1" min="0.1" step="0.1" oninput="onRatioChange()">
+        </div>
+        <div>
+          <label>Mix By</label>
+          <select id="m-unit" onchange="calcMix()">
+            <option value="kg">Weight (kg)</option>
+            <option value="vol">Volume (L)</option>
+          </select>
+        </div>
+        <div>
+          <label>Product Name</label>
+          <input type="text" id="m-name" value="2K Floor Epoxy" style="font-size:12px;">
+        </div>
+      </div>
+
+      <div class="ratio-visual">
+        <div class="ratio-label-row">Mix Ratio Visualisation</div>
+        <div class="ratio-track">
+          <div class="seg-a" id="seg-a">PART A</div>
+          <div class="seg-b" id="seg-b">PART B</div>
+        </div>
+        <div class="ratio-pct-row">
+          <span id="lbl-a">Part A — 66.7%</span>
+          <span id="lbl-b">Part B — 33.3%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-heading"><span class="section-num">2.</span> Coverage &amp; Volume</div>
+
+    <div class="card">
+      <div class="row c3">
+        <div>
+          <label>Area (m²)</label>
+          <input type="number" id="m-area" value="50" min="1" oninput="calcMix()">
+        </div>
+        <div>
+          <label>Coverage (m²/kg per coat)</label>
+          <input type="number" id="m-coverage" value="4" min="0.1" step="0.1" oninput="calcMix()">
+        </div>
+        <div>
+          <label>No. of Coats</label>
+          <input type="number" id="m-coats" value="2" min="1" max="5" oninput="calcMix()">
+        </div>
+      </div>
+      <div class="row c2">
+        <div>
+          <label>Waste / Overage %</label>
+          <input type="number" id="m-waste" value="10" min="0" max="30" oninput="calcMix()">
+        </div>
+        <div>
+          <label>Output Unit</label>
+          <select id="m-output" onchange="calcMix()">
+            <option value="kg">Kilograms (kg)</option>
+            <option value="L">Litres (L)</option>
+            <option value="g">Grams (g)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-heading"><span class="section-num">3.</span> Results</div>
+
+    <div class="card">
+      <table class="results-table" id="mix-table">
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Amount</th>
+            <th>Unit</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="mix-tbody"></tbody>
+      </table>
+
+      <div class="badge-row" id="mix-badges"></div>
+
+      <div class="note-box" id="mix-note"></div>
+    </div>
+
+    <button class="btn-calc" onclick="calcMix()">Calculate Mix</button>
+  </div>
+
+  <!-- ══════════════════════════════════
+       TAB 2 — TIN CONVERTER
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-tin">
+
+    <div class="section-heading"><span class="section-num">1.</span> Ratio &amp; Tin Sizes</div>
+
+    <div class="card">
+      <p style="font-size:12.5px; color:var(--mid); margin-bottom:16px; line-height:1.7;">
+        Enter your actual tin sizes (e.g. 10.5 kg Part A + 3 kg Part B) and the calculator tells you exactly how much of each tin to use, leftover amounts, and how many kits you need for your job.
+      </p>
+
+      <div class="row c2">
+        <div>
+          <label>Part A Ratio</label>
+          <input type="number" id="t-ratioA" value="2" min="0.1" step="0.1" oninput="calcTin()">
+        </div>
+        <div>
+          <label>Part B Ratio</label>
+          <input type="number" id="t-ratioB" value="1" min="0.1" step="0.1" oninput="calcTin()">
+        </div>
+      </div>
+
+      <div class="tin-grid">
+        <div class="tin-box">
+          <div class="tin-box-header a">Part A — Resin</div>
+          <div class="tin-box-body">
+            <div style="margin-bottom:10px;">
+              <label>Tin Size (kg or L)</label>
+              <input type="number" id="t-tinA" value="10.5" min="0.1" step="0.1" oninput="calcTin()">
+            </div>
+            <div>
+              <label>Number of Tins</label>
+              <input type="number" id="t-tinsA" value="1" min="1" max="20" oninput="calcTin()">
+            </div>
+            <div class="tin-result" id="tin-res-a">—</div>
+          </div>
+        </div>
+        <div class="tin-box">
+          <div class="tin-box-header b">Part B — Hardener</div>
+          <div class="tin-box-body">
+            <div style="margin-bottom:10px;">
+              <label>Tin Size (kg or L)</label>
+              <input type="number" id="t-tinB" value="3" min="0.1" step="0.1" oninput="calcTin()">
+            </div>
+            <div>
+              <label>Number of Tins</label>
+              <input type="number" id="t-tinsB" value="1" min="1" max="20" oninput="calcTin()">
+            </div>
+            <div class="tin-result b-side" id="tin-res-b">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-heading"><span class="section-num">2.</span> Kit Output &amp; Verdict</div>
+
+    <div class="card">
+      <table class="results-table" id="tin-kit-table">
+        <thead>
+          <tr><th>Metric</th><th>Part A</th><th>Part B</th><th>Total</th></tr>
+        </thead>
+        <tbody id="tin-kit-tbody"></tbody>
+      </table>
+      <div id="tin-verdict" class="verdict ok" style="display:none"></div>
+    </div>
+
+    <div class="section-heading"><span class="section-num">3.</span> How Many Kits for My Job?</div>
+
+    <div class="card">
+      <div class="row c2">
+        <div>
+          <label>Total Material Needed (kg or L)</label>
+          <input type="number" id="t-needed" value="20" min="0.1" step="0.1" oninput="calcTin()">
+        </div>
+        <div>
+          <label>Waste Factor %</label>
+          <input type="number" id="t-waste" value="10" min="0" max="30" oninput="calcTin()">
+        </div>
+      </div>
+
+      <table class="results-table" id="tin-job-table">
+        <thead>
+          <tr><th>Item</th><th>Amount</th><th>Detail</th></tr>
+        </thead>
+        <tbody id="tin-job-tbody"></tbody>
+      </table>
+
+      <div class="note-box" id="tin-note"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       TAB 3 — JOB PLANNER
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-job">
+
+    <div class="section-heading"><span class="section-num">1.</span> Job Details</div>
+
+    <div class="card">
+      <div class="row c2">
+        <div>
+          <label>Job Name / Client</label>
+          <input type="text" id="j-name" value="Garage Floor — Client" style="font-size:12px;">
+        </div>
+        <div>
+          <label>Total Area (m²)</label>
+          <input type="number" id="j-area" value="60" min="1" oninput="calcJob()">
+        </div>
+      </div>
+    </div>
+
+    <div class="section-heading"><span class="section-num">2.</span> Coat Schedule</div>
+
+    <div id="coat-rows"></div>
+    <button class="btn-add-coat" onclick="addCoat()">+ Add Coat</button>
+
+    <div class="section-heading"><span class="section-num">3.</span> Materials &amp; Costs</div>
+
+    <div class="card">
+      <div class="row c2">
+        <div>
+          <label>Part A Tin Size (kg)</label>
+          <input type="number" id="j-tinA" value="10.5" min="0.1" step="0.1" oninput="calcJob()">
+        </div>
+        <div>
+          <label>Part B Tin Size (kg)</label>
+          <input type="number" id="j-tinB" value="3" min="0.1" step="0.1" oninput="calcJob()">
+        </div>
+      </div>
+      <div class="row c2">
+        <div>
+          <label>Cost per Kit (A+B) $</label>
+          <input type="number" id="j-cost" value="220" min="0" oninput="calcJob()">
+        </div>
+        <div>
+          <label>Overall Waste %</label>
+          <input type="number" id="j-waste" value="10" min="0" max="30" oninput="calcJob()">
+        </div>
+      </div>
+    </div>
+
+    <div class="section-heading"><span class="section-num">4.</span> Job Summary</div>
+
+    <div class="card" id="job-results">
+      <div id="job-coat-summary"></div>
+
+      <table class="total-table" id="job-totals">
+        <tbody></tbody>
+      </table>
+
+      <div class="note-box" id="job-note" style="margin-top:14px;"></div>
+    </div>
+
+    <button class="btn-calc" onclick="calcJob()">Calculate Job</button>
+  </div>
+
+  <!-- ══════════════════════════════════
+       TAB 3 — RATIO FINDER
+  ══════════════════════════════════ -->
+  <div class="panel" id="panel-ratio">
+
+    <div class="section-heading"><span class="section-num">1.</span> Enter Tin Weights or Volumes</div>
+
+    <div class="card">
+      <p style="font-size:12.5px; color:var(--mid); margin-bottom:18px; line-height:1.7;">
+        Don't know the ratio? Enter the actual weight or volume of each part from your tins, datasheet, or what you've already measured out — and this will calculate the exact mix ratio for you.
+      </p>
+
+      <div class="row c2">
+        <div>
+          <label>Unit Type</label>
+          <select id="rf-unit" onchange="calcRatio()">
+            <option value="kg">Weight — kg</option>
+            <option value="g">Weight — grams</option>
+            <option value="L">Volume — Litres</option>
+            <option value="ml">Volume — mL</option>
+          </select>
+        </div>
+        <div>
+          <label>Product Name (optional)</label>
+          <input type="text" id="rf-name" value="" placeholder="e.g. Durabuild 2K Floor" style="font-size:12px;">
+        </div>
+      </div>
+
+      <div class="row c2" style="margin-top:4px;">
+        <div>
+          <label>Part A Amount</label>
+          <input type="number" id="rf-a" value="10.5" min="0.001" step="0.001" oninput="calcRatio()">
+        </div>
+        <div>
+          <label>Part B Amount</label>
+          <input type="number" id="rf-b" value="3" min="0.001" step="0.001" oninput="calcRatio()">
+        </div>
+      </div>
+
+      <!-- Ratio visual -->
+      <div class="ratio-visual">
+        <div class="ratio-label-row">Calculated Mix Ratio</div>
+        <div class="ratio-track">
+          <div class="seg-a" id="rf-seg-a">PART A</div>
+          <div class="seg-b" id="rf-seg-b">PART B</div>
+        </div>
+        <div class="ratio-pct-row">
+          <span id="rf-lbl-a">Part A</span>
+          <span id="rf-lbl-b">Part B</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-heading"><span class="section-num">2.</span> Your Mix Ratio</div>
+
+    <div class="card">
+      <table class="results-table" id="rf-table">
+        <thead>
+          <tr><th>Component</th><th>Amount</th><th>Simplified Ratio</th><th>Percentage</th></tr>
+        </thead>
+        <tbody id="rf-tbody"></tbody>
+      </table>
+
+      <div class="badge-row" id="rf-badges"></div>
+
+      <div class="note-box" id="rf-note"></div>
+    </div>
+
+    <div class="section-heading"><span class="section-num">3.</span> Scale This Ratio</div>
+
+    <div class="card">
+      <p style="font-size:12.5px; color:var(--mid); margin-bottom:14px; line-height:1.6;">
+        Now that you know the ratio, scale it up or down to any total amount you need.
+      </p>
+      <div class="row c2">
+        <div>
+          <label>Total Amount Needed</label>
+          <input type="number" id="rf-scale" value="20" min="0.01" step="0.1" oninput="calcRatio()">
+        </div>
+        <div>
+          <label>Unit</label>
+          <select id="rf-scale-unit" onchange="calcRatio()">
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="L">L</option>
+            <option value="ml">mL</option>
+          </select>
+        </div>
+      </div>
+
+      <table class="results-table" id="rf-scale-table">
+        <thead>
+          <tr><th>Component</th><th>Amount Needed</th><th>Unit</th><th>% of Total</th></tr>
+        </thead>
+        <tbody id="rf-scale-tbody"></tbody>
+      </table>
+
+      <div class="note-box" id="rf-scale-note"></div>
+    </div>
+
+    <button class="btn-calc" onclick="calcRatio()">Calculate Ratio</button>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+<footer class="footer">
+  Poxit Flooring &nbsp;·&nbsp; <span>Concrete Repair &amp; Coating Specialists</span> &nbsp;·&nbsp; poxitflooring@gmail.com &nbsp;·&nbsp; Gold Coast, QLD
+</footer>
+
+<script>
+// ══════════════════════════════════
+// DATA
+// ══════════════════════════════════
+const PRESETS = [
+  { name:'2K Standard',      rA:2,  rB:1, cov:4,   note:'General floor coating. 20–40 min pot life.' },
+  { name:'2K High Build',    rA:3,  rB:1, cov:3,   note:'Higher build, fewer coats needed. ~30 min pot life.' },
+  { name:'Epoxy Mortar',     rA:2,  rB:1, cov:1.5, note:'Repair mortar. Mix by weight. Trowel apply.' },
+  { name:'Polyurea 1:1',     rA:1,  rB:1, cov:6,   note:'Fast cure. ~5 min pot life — work quickly!' },
+  { name:'MMA 10:1',         rA:10, rB:1, cov:5,   note:'MMA acrylic. Mix by weight. Very fast cure.' },
+  { name:'Epoxy Primer 4:1', rA:4,  rB:1, cov:8,   note:'Penetrating primer. Can thin up to 10% with solvent.' },
+];
+
+let coats = [
+  { system:'Epoxy Primer 4:1', rA:4, rB:1, cov:8 },
+  { system:'2K Standard',      rA:2, rB:1, cov:4 },
+];
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+function init() {
+  const pc = document.getElementById('preset-chips');
+  PRESETS.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-chip' + (i===0?' active':'');
+    btn.textContent = p.name + ' (' + p.rA + ':' + p.rB + ')';
+    btn.onclick = () => {
+      document.querySelectorAll('.preset-chip').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('m-ratioA').value = p.rA;
+      document.getElementById('m-ratioB').value = p.rB;
+      document.getElementById('m-coverage').value = p.cov;
+      document.getElementById('m-name').value = p.name;
+      onRatioChange();
+    };
+    pc.appendChild(btn);
+  });
+  buildCoatRows();
+  calcMix();
+  calcTin();
+  calcJob();
+}
+
+// ══════════════════════════════════
+// TAB SWITCH
+// ══════════════════════════════════
+function switchTab(name, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ══════════════════════════════════
+// RATIO BAR
+// ══════════════════════════════════
+function onRatioChange() {
+  const rA = parseFloat(document.getElementById('m-ratioA').value)||2;
+  const rB = parseFloat(document.getElementById('m-ratioB').value)||1;
+  const tot = rA + rB;
+  const pA = (rA/tot*100).toFixed(1);
+  const pB = (rB/tot*100).toFixed(1);
+  document.getElementById('seg-a').style.flex = rA;
+  document.getElementById('seg-b').style.flex = rB;
+  document.getElementById('seg-a').textContent = 'PART A  ' + pA + '%';
+  document.getElementById('seg-b').textContent = 'PART B  ' + pB + '%';
+  document.getElementById('lbl-a').textContent = 'Part A — ' + pA + '%';
+  document.getElementById('lbl-b').textContent = 'Part B — ' + pB + '%';
+  calcMix();
+}
+
+// ══════════════════════════════════
+// MIX CALCULATOR
+// ══════════════════════════════════
+function calcMix() {
+  const rA    = parseFloat(document.getElementById('m-ratioA').value)||2;
+  const rB    = parseFloat(document.getElementById('m-ratioB').value)||1;
+  const area  = parseFloat(document.getElementById('m-area').value)||50;
+  const cov   = parseFloat(document.getElementById('m-coverage').value)||4;
+  const numC  = parseInt(document.getElementById('m-coats').value)||2;
+  const waste = 1 + (parseFloat(document.getElementById('m-waste').value)||10)/100;
+  const outU  = document.getElementById('m-output').value;
+  const name  = document.getElementById('m-name').value || 'Epoxy';
+
+  const tot    = rA + rB;
+  const totalKg= (area / cov) * numC * waste;
+  const kgA    = totalKg * (rA / tot);
+  const kgB    = totalKg * (rB / tot);
+
+  function fmt(v) {
+    if (outU==='g') return (v*1000).toFixed(0);
+    return v.toFixed(3);
+  }
+
+  const tb = document.getElementById('mix-tbody');
+  tb.innerHTML = `
+    <tr><td>Part A — Resin</td><td class="val val-a">${fmt(kgA)}</td><td>${outU}</td><td>${(rA/tot*100).toFixed(1)}% of mix</td></tr>
+    <tr><td>Part B — Hardener</td><td class="val val-b">${fmt(kgB)}</td><td>${outU}</td><td>${(rB/tot*100).toFixed(1)}% of mix</td></tr>
+    <tr class="highlight"><td><strong>Total Mixed</strong></td><td class="val val-total">${fmt(totalKg)}</td><td>${outU}</td><td>Inc. ${Math.round((waste-1)*100)}% waste</td></tr>
+    <tr><td>Coverage per coat</td><td class="val">${cov}</td><td>m²/${outU}</td><td>${numC} coat${numC>1?'s':''}</td></tr>
+    <tr><td>Total area covered</td><td class="val">${(area*numC).toFixed(1)}</td><td>m²</td><td>${area} m² × ${numC} coats</td></tr>
+  `;
+
+  document.getElementById('mix-badges').innerHTML = `
+    <span class="badge badge-tiffany">Ratio ${rA}:${rB}</span>
+    <span class="badge badge-black">${numC} Coat${numC>1?'s':''}</span>
+    <span class="badge badge-gold">+${Math.round((waste-1)*100)}% Waste</span>
+    <span class="badge badge-grey">${area} m²</span>
+  `;
+
+  document.getElementById('mix-note').innerHTML =
+    `<strong>${name}</strong> &nbsp;|&nbsp; Ratio ${rA}:${rB} &nbsp;|&nbsp; Coverage ${cov} m²/${outU} per coat<br>
+    Always mix to the exact stated ratio — inaccurate mixing prevents proper cure. Add Part B to Part A slowly while mixing. Use a drill paddle for 3–5 min, scrape sides and bottom of container. Apply within pot life window.<br>
+    <em style="font-size:11px; opacity:0.7">Surface temp: 10–35°C. Substrate must be ≥3°C above dew point. Ensure concrete is dry (≤4% moisture).</em>`;
+
+  onRatioChange();
+}
+
+// ══════════════════════════════════
+// TIN CONVERTER
+// ══════════════════════════════════
+function calcTin() {
+  const rA    = parseFloat(document.getElementById('t-ratioA').value)||2;
+  const rB    = parseFloat(document.getElementById('t-ratioB').value)||1;
+  const tinA  = parseFloat(document.getElementById('t-tinA').value)||10.5;
+  const tinB  = parseFloat(document.getElementById('t-tinB').value)||3;
+  const tinsA = parseInt(document.getElementById('t-tinsA').value)||1;
+  const tinsB = parseInt(document.getElementById('t-tinsB').value)||1;
+  const needed= parseFloat(document.getElementById('t-needed').value)||20;
+  const waste = 1 + (parseFloat(document.getElementById('t-waste').value)||10)/100;
+
+  const tot = rA + rB;
+
+  // Per kit: use tinA as base, see how much B is needed
+  const bNeededForFullA = tinA * (rB / rA);
+  const aNeededForFullB = tinB * (rA / rB);
+
+  let usableA, usableB, limitedBy;
+  if (bNeededForFullA <= tinB) {
+    usableA = tinA; usableB = bNeededForFullA; limitedBy = 'A';
+  } else {
+    usableB = tinB; usableA = aNeededForFullB; limitedBy = 'B';
+  }
+
+  const totalKit = usableA + usableB;
+  const leftA = tinA - usableA;
+  const leftB = tinB - usableB;
+  const leftPct = Math.max(leftA/tinA, leftB/tinB)*100;
+
+  // Tin result boxes
+  document.getElementById('tin-res-a').innerHTML =
+    `<strong>${usableA.toFixed(3)} kg used</strong>Leftover: ${leftA.toFixed(3)} kg &nbsp;(${(leftA/tinA*100).toFixed(1)}%)`;
+  document.getElementById('tin-res-b').innerHTML =
+    `<strong>${usableB.toFixed(3)} kg used</strong>Leftover: ${leftB.toFixed(3)} kg &nbsp;(${(leftB/tinB*100).toFixed(1)}%)`;
+
+  // Kit table
+  const kb = document.getElementById('tin-kit-tbody');
+  kb.innerHTML = `
+    <tr><td>Tin size</td><td>${tinA.toFixed(2)} kg</td><td>${tinB.toFixed(2)} kg</td><td>—</td></tr>
+    <tr><td>Amount used per kit</td><td class="val val-a">${usableA.toFixed(3)} kg</td><td class="val val-b">${usableB.toFixed(3)} kg</td><td class="val val-total">${totalKit.toFixed(3)} kg</td></tr>
+    <tr><td>Leftover per kit</td><td>${leftA.toFixed(3)} kg</td><td>${leftB.toFixed(3)} kg</td><td>${(leftA+leftB).toFixed(3)} kg</td></tr>
+    <tr class="highlight"><td><strong>Limiting component</strong></td><td colspan="3"><strong>Part ${limitedBy}</strong> — mix around this tin</td></tr>
+  `;
+
+  // Verdict
+  const verd = document.getElementById('tin-verdict');
+  verd.style.display = 'block';
+  if (leftPct < 1) {
+    verd.className = 'verdict ok';
+    verd.innerHTML = `✅ <strong>Near-perfect kit match.</strong> These tin sizes are an excellent fit for the ${rA}:${rB} ratio — less than 1% waste per kit.`;
+  } else if (leftPct < 15) {
+    verd.className = 'verdict warn';
+    verd.innerHTML = `⚠️ <strong>Acceptable but not perfect.</strong> Part ${limitedBy==='A'?'B':'A'} will have ${leftPct.toFixed(1)}% leftover per kit. Seal leftover tightly for touch-ups or next pour — do not re-combine with unmixed material.`;
+  } else {
+    verd.className = 'verdict bad';
+    verd.innerHTML = `❌ <strong>Poor tin match</strong> for ${rA}:${rB} ratio. ${leftPct.toFixed(1)}% of Part ${limitedBy==='A'?'B':'A'} is wasted per kit. Consider sourcing Part ${limitedBy==='A'?'B':'A'} in a different tin size, or mixing across multiple tins to hit the exact ratio.`;
+  }
+
+  // Job kit planner
+  const neededWithWaste = needed * waste;
+  const kitsNeeded = Math.ceil(neededWithWaste / totalKit);
+  const totalMaterial = kitsNeeded * totalKit;
+  const overage = ((totalMaterial / neededWithWaste) - 1) * 100;
+
+  const jb = document.getElementById('tin-job-tbody');
+  jb.innerHTML = `
+    <tr><td>Needed (inc. ${Math.round((waste-1)*100)}% waste)</td><td class="val">${neededWithWaste.toFixed(2)} kg</td><td>Target total</td></tr>
+    <tr class="highlight"><td><strong>Kits required</strong></td><td class="val val-total">${kitsNeeded}</td><td>× (${tinA}+${tinB} kg tins)</td></tr>
+    <tr><td>Part A — total tins</td><td class="val val-a">${kitsNeeded}</td><td>${(kitsNeeded*tinA).toFixed(2)} kg total</td></tr>
+    <tr><td>Part B — total tins</td><td class="val val-b">${kitsNeeded}</td><td>${(kitsNeeded*tinB).toFixed(2)} kg total</td></tr>
+    <tr><td>Total mixed material</td><td>${totalMaterial.toFixed(2)} kg</td><td>Overage: ${overage.toFixed(1)}%</td></tr>
+  `;
+
+  document.getElementById('tin-note').innerHTML =
+    `<strong>Ratio ${rA}:${rB} &nbsp;|&nbsp; Kit: ${tinA}+${tinB} kg tins &nbsp;|&nbsp; Yield: ${totalKit.toFixed(3)} kg/kit</strong><br>
+    For ${needed} kg needed + ${Math.round((waste-1)*100)}% waste = ${neededWithWaste.toFixed(2)} kg required. Order <strong>${kitsNeeded} kit${kitsNeeded>1?'s':''}</strong> (${kitsNeeded} × Part A tin + ${kitsNeeded} × Part B tin).<br>
+    <em style="font-size:11px; opacity:0.7">Never try to eyeball partial mixes. Incorrect ratios prevent full cure and compromise coating integrity.</em>`;
+}
+
+// ══════════════════════════════════
+// JOB PLANNER
+// ══════════════════════════════════
+function buildCoatRows() {
+  const container = document.getElementById('coat-rows');
+  container.innerHTML = '';
+  coats.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'coat-row';
+    div.innerHTML = `
+      <div class="coat-row-header">
+        Coat ${i+1}
+        ${i>0?`<button class="btn-remove" onclick="removeCoat(${i})">✕ Remove</button>`:''}
+      </div>
+      <div class="row c4">
+        <div>
+          <label>System / Name</label>
+          <input type="text" value="${c.system}" style="font-size:12px;" onchange="coats[${i}].system=this.value">
+        </div>
+        <div>
+          <label>Part A Ratio</label>
+          <input type="number" value="${c.rA}" min="0.1" step="0.1" onchange="coats[${i}].rA=parseFloat(this.value)||2; calcJob()">
+        </div>
+        <div>
+          <label>Part B Ratio</label>
+          <input type="number" value="${c.rB}" min="0.1" step="0.1" onchange="coats[${i}].rB=parseFloat(this.value)||1; calcJob()">
+        </div>
+        <div>
+          <label>Coverage (m²/kg)</label>
+          <input type="number" value="${c.cov}" min="0.1" step="0.1" onchange="coats[${i}].cov=parseFloat(this.value)||4; calcJob()">
+        </div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function addCoat() {
+  coats.push({ system:'2K Standard', rA:2, rB:1, cov:4 });
+  buildCoatRows(); calcJob();
+}
+
+function removeCoat(i) {
+  coats.splice(i,1); buildCoatRows(); calcJob();
+}
+
+function calcJob() {
+  const area  = parseFloat(document.getElementById('j-area').value)||60;
+  const tinA  = parseFloat(document.getElementById('j-tinA').value)||10.5;
+  const tinB  = parseFloat(document.getElementById('j-tinB').value)||3;
+  const cost  = parseFloat(document.getElementById('j-cost').value)||220;
+  const waste = 1 + (parseFloat(document.getElementById('j-waste').value)||10)/100;
+  const jname = document.getElementById('j-name').value;
+
+  let totalA = 0, totalB = 0;
+  let summaryHTML = '';
+
+  coats.forEach((c, i) => {
+    const tot  = c.rA + c.rB;
+    const kgTot= (area / c.cov) * waste;
+    const kgA  = kgTot * (c.rA / tot);
+    const kgB  = kgTot * (c.rB / tot);
+    totalA += kgA; totalB += kgB;
+    summaryHTML += `
+      <div class="coat-row" style="margin-bottom:10px;">
+        <div class="coat-row-header">Coat ${i+1} — ${c.system}</div>
+        <table class="results-table" style="margin:0;">
+          <tr>
+            <td>Part A</td><td class="val val-a">${kgA.toFixed(3)} kg</td>
+            <td>Part B</td><td class="val val-b">${kgB.toFixed(3)} kg</td>
+            <td>Total</td><td class="val">${kgTot.toFixed(3)} kg</td>
+            <td style="color:var(--grey); font-size:11px;">Ratio ${c.rA}:${c.rB} &nbsp;|&nbsp; ${c.cov} m²/kg</td>
+          </tr>
+        </table>
+      </div>`;
+  });
+
+  document.getElementById('job-coat-summary').innerHTML = summaryHTML;
+
+  const grandTotal = totalA + totalB;
+
+  // Kit calc using first coat ratio for tin match (simplified)
+  const r = coats[0];
+  const bPerAKit = tinA * (r.rB / r.rA);
+  const kitYield = bPerAKit <= tinB ? tinA + bPerAKit : tinB * (r.rA / r.rB) + tinB;
+  const kitsNeeded = Math.ceil(grandTotal / kitYield);
+  const matCost = kitsNeeded * cost;
+
+  const tb = document.getElementById('job-totals').querySelector('tbody');
+  tb.innerHTML = `
+    <tr><td>Total Part A Required</td><td class="right" style="color:var(--tiffany-dk)">${totalA.toFixed(3)} kg</td></tr>
+    <tr><td>Total Part B Required</td><td class="right" style="color:var(--charcoal)">${totalB.toFixed(3)} kg</td></tr>
+    <tr><td>Total Material (inc. waste)</td><td class="right">${grandTotal.toFixed(3)} kg</td></tr>
+    <tr><td>Kits Required (${tinA}+${tinB} kg tins)</td><td class="right">${kitsNeeded} kit${kitsNeeded>1?'s':''}</td></tr>
+    <tr><td><strong>Estimated Material Cost</strong></td><td class="right">$${matCost.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2})} AUD</td></tr>
+  `;
+
+  document.getElementById('job-note').innerHTML =
+    `<strong>${jname}</strong> &nbsp;|&nbsp; ${area} m² &nbsp;|&nbsp; ${coats.length} coat${coats.length>1?'s':''} &nbsp;|&nbsp; +${Math.round((waste-1)*100)}% waste<br>
+    Material cost based on ${kitsNeeded} kit${kitsNeeded>1?'s':''} @ $${cost.toFixed(2)}/kit. Labour, surface preparation, equipment, and consumables not included.<br>
+    <em style="font-size:11px; opacity:0.7">Surface must be diamond ground to CSP 2–3 before coating application. Ensure all laitance is removed.</em>`;
+}
+
+// ══════════════════════════════════
+// RATIO FINDER
+// ══════════════════════════════════
+function gcd(a, b) {
+  a = Math.round(a * 1000);
+  b = Math.round(b * 1000);
+  while (b) { let t = b; b = a % b; a = t; }
+  return a;
+}
+
+function niceRatio(a, b) {
+  // Try to express as X:1 or simple integers
+  if (b === 0 || a === 0) return { rA: a, rB: b };
+  // Simplify by GCD
+  const g = gcd(Math.round(a * 1000), Math.round(b * 1000));
+  const sA = Math.round(a * 1000) / g;
+  const sB = Math.round(b * 1000) / g;
+  // If both are integers ≤ 20, use them directly
+  if (Number.isInteger(sA) && Number.isInteger(sB) && sA <= 20 && sB <= 20) {
+    return { rA: sA, rB: sB };
+  }
+  // Otherwise express as X:1
+  return { rA: parseFloat((a / b).toFixed(3)), rB: 1 };
+}
+
+function calcRatio() {
+  const valA = parseFloat(document.getElementById('rf-a').value) || 0;
+  const valB = parseFloat(document.getElementById('rf-b').value) || 0;
+  const unit = document.getElementById('rf-unit').value;
+  const name = document.getElementById('rf-name').value || 'Epoxy Product';
+  const scaleAmt  = parseFloat(document.getElementById('rf-scale').value) || 20;
+  const scaleUnit = document.getElementById('rf-scale-unit').value;
+
+  if (valA <= 0 || valB <= 0) return;
+
+  const total = valA + valB;
+  const pctA = (valA / total * 100);
+  const pctB = (valB / total * 100);
+
+  // Update ratio bar
+  document.getElementById('rf-seg-a').style.flex = valA;
+  document.getElementById('rf-seg-b').style.flex = valB;
+  document.getElementById('rf-seg-a').textContent = 'PART A  ' + pctA.toFixed(1) + '%';
+  document.getElementById('rf-seg-b').textContent = 'PART B  ' + pctB.toFixed(1) + '%';
+  document.getElementById('rf-lbl-a').textContent = 'Part A — ' + pctA.toFixed(1) + '%';
+  document.getElementById('rf-lbl-b').textContent = 'Part B — ' + pctB.toFixed(1) + '%';
+
+  // Simplified ratio
+  const { rA, rB } = niceRatio(valA, valB);
+  const ratioStr = rA + ' : ' + rB;
+
+  // Main results table
+  const tb = document.getElementById('rf-tbody');
+  tb.innerHTML = `
+    <tr><td>Part A</td><td class="val val-a">${valA} ${unit}</td><td class="val">${rA}</td><td>${pctA.toFixed(2)}%</td></tr>
+    <tr><td>Part B</td><td class="val val-b">${valB} ${unit}</td><td class="val">${rB}</td><td>${pctB.toFixed(2)}%</td></tr>
+    <tr class="highlight"><td><strong>Total</strong></td><td class="val">${total.toFixed(3)} ${unit}</td><td><strong>${ratioStr}</strong></td><td>100%</td></tr>
+    <tr><td>A relative to B</td><td colspan="3" class="val val-a">${(valA/valB).toFixed(4)} : 1 &nbsp;(exact decimal)</td></tr>
+    <tr><td>B relative to A</td><td colspan="3" class="val val-b">1 : ${(valB/valA).toFixed(4)} &nbsp;(exact decimal)</td></tr>
+  `;
+
+  // Closest common ratios
+  const commonRatios = [[1,1],[2,1],[3,1],[4,1],[5,1],[10,1],[3,2],[5,2],[5,3]];
+  const actualDecimal = valA / valB;
+  let closest = commonRatios.reduce((best, [a,b]) => {
+    const diff = Math.abs(a/b - actualDecimal);
+    return diff < best.diff ? { ratio:`${a}:${b}`, diff } : best;
+  }, { ratio:'custom', diff: Infinity });
+
+  document.getElementById('rf-badges').innerHTML = `
+    <span class="badge badge-tiffany">Ratio ${ratioStr}</span>
+    <span class="badge badge-black">${pctA.toFixed(1)}% / ${pctB.toFixed(1)}%</span>
+    <span class="badge badge-grey">Closest standard: ${closest.ratio}</span>
+    <span class="badge ${closest.diff < 0.05 ? 'badge-tiffany' : 'badge-gold'}">${closest.diff < 0.05 ? '✓ Matches standard' : '⚠ Non-standard ratio'}</span>
+  `;
+
+  document.getElementById('rf-note').innerHTML =
+    `<strong>${name}</strong> — calculated ratio from ${valA} ${unit} Part A + ${valB} ${unit} Part B.<br>
+    Simplified ratio: <strong>${ratioStr}</strong> (by ${unit}). Always verify against the product datasheet — manufacturer ratios are by weight unless stated otherwise.<br>
+    <em style="font-size:11px; opacity:0.7">If your tin weights don't simplify to a clean ratio, the product may use a non-standard ratio — double-check the TDS before mixing larger batches.</em>`;
+
+  // Scale table
+  const scaledA = scaleAmt * (valA / total);
+  const scaledB = scaleAmt * (valB / total);
+
+  const sb = document.getElementById('rf-scale-tbody');
+  sb.innerHTML = `
+    <tr><td>Part A</td><td class="val val-a">${scaledA.toFixed(3)}</td><td>${scaleUnit}</td><td>${pctA.toFixed(2)}%</td></tr>
+    <tr><td>Part B</td><td class="val val-b">${scaledB.toFixed(3)}</td><td>${scaleUnit}</td><td>${pctB.toFixed(2)}%</td></tr>
+    <tr class="highlight"><td><strong>Total</strong></td><td class="val">${scaleAmt}</td><td>${scaleUnit}</td><td>100%</td></tr>
+  `;
+
+  document.getElementById('rf-scale-note').innerHTML =
+    `For <strong>${scaleAmt} ${scaleUnit}</strong> total mix at ratio <strong>${ratioStr}</strong>: use <strong>${scaledA.toFixed(3)} ${scaleUnit}</strong> Part A + <strong>${scaledB.toFixed(3)} ${scaleUnit}</strong> Part B.<br>
+    <em style="font-size:11px; opacity:0.7">Scale proportionally for any batch size. Always mix Part B into Part A — never reverse.</em>`;
+}
+
+// ══════════════════════════════════
+// START
+// ══════════════════════════════════
+init();
+calcRatio();
+</script>
+</body>
+</html>
